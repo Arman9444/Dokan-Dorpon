@@ -77,6 +77,8 @@ function showTab(name) {
   if(name==="dashboard"){
     loadDashboard();
     loadChart();
+  }else if(name==="reports"){
+    loadReport();
   }
 }
 
@@ -152,11 +154,56 @@ function shortNumber(value){
   return String(Math.round(value));
 }
 
+function fillReportPeriod(){
+  const kind=document.getElementById("report-kind").value;
+  let length = 10;
+  if(kind==="monthly"){
+    length=7;
+  }else if(kind==="yearly"){
+    length = 4;
+  }
+  document.getElementById("report-period").value=serverToday.slice(0,length);
+}
+
+async function loadReport(){
+  const period = document.getElementById("report-period").value.trim();
+  try {
+    const report=await api("/api/report?period="+encodeURIComponent(period));
+    document.getElementById("report-title").textContent=`${kindNames[report.kind]} report: ${report.period}`;
+    document.getElementById("report-qty").textContent = report.total_qty;
+    document.getElementById("report-income").textContent=money(report.total_income);
+    document.getElementById("report-cost").textContent = money(report.total_cost);
+    document.getElementById("report-profit").textContent=money(report.total_profit);
+    document.getElementById("report-best").textContent = report.best_product || "-";
+
+    const body=document.getElementById("report-body");
+    if(report.rows.length===0){
+      body.innerHTML=emptyRow(6,"No products yet");
+      return;
+    }
+    body.innerHTML = report.rows.map((row, i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td>${safe(row.name)}</td>
+        <td class="num">${row.sold_qty} ${safe(row.unit)}</td>
+        <td class="num">${money(row.income)}</td>
+        <td class="num">${money(row.cost)}</td>
+        <td class="num ${row.profit<0 ? "loss" : ""}">${money(row.profit)}</td>
+      </tr>`).join("");
+  }catch(err){
+    showMessage(err.message,true);
+  }
+}
+
 // ---------- Start ----------
 document.getElementById("chart-year").addEventListener("change", loadChart);
 document.getElementById("chart-product").addEventListener("change",loadChart);
 document.getElementById("chart-metric").addEventListener("change", ()=>{
   drawChart(chartMonths,document.getElementById("chart-metric").value);
+});
+document.getElementById("report-kind").addEventListener("change", ()=>{
+  fillReportPeriod();
+  loadReport();
 });
 
 // A click outside the menu, or the Escape key, closes it.
@@ -213,6 +260,7 @@ document.addEventListener("keydown", (event) => {
 async function start() {
   await loadOccasions(); // first, because everything below needs serverToday
   document.getElementById("chart-year").value=serverToday.slice(0,4);
+  fillReportPeriod();
   try {
     const prods = await api("/api/products");
     products = prods;
