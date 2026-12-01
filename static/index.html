@@ -69,6 +69,45 @@
     </section>
     <section id="products" class="hidden">
       <h2>Products</h2>
+      <h3 id="product-form-title">Add product</h3>
+      <input type="hidden" id="product-id">
+      <div class="form">
+        <label>Name <input type="text" id="product-name"></label>
+        <label>Category <input type="text" id="product-category" list="category-list" placeholder="Spice, Dairy, Iftar..."></label>
+        <label>Unit <input type="text" id="product-unit" placeholder="kg, liter, pcs..."></label>
+        <label>Buy price (৳) <input type="number" id="product-buy" min="0" step="0.01"></label>
+        <label>Sell price (৳)<input type="number" id="product-sell" min="0" step="0.01"></label>
+        <label>Min stock <input type="number" id="product-min" min="0" step="1"></label>
+      </div>
+      <datalist id="category-list"></datalist>
+      <p class="buttons">
+        <button class="primary" onclick="saveProduct()">Save</button>
+        <button onclick="clearProductForm()">Clear</button>
+      </p>
+      <p class="hint">A new product starts with 0 stock. Use the "Stock in" tab to add stock.</p>
+
+      <h3>Product list</h3>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Unit</th>
+              <th class="num">Buy</th>
+              <th class="num">Sell</th>
+              <th class="num">Stock</th>
+              <th class="num">Min</th>
+              <th>Discount %</th>
+              <th class="num">Final price</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="products-body">
+            <tr><td colspan="10" class="empty">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="sell" class="hidden">
