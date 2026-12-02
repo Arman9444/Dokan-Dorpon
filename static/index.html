@@ -208,6 +208,43 @@
 
     <section id="festivals" class="hidden">
       <h2>Festivals</h2>
+            <h3 id="festival-form-title">Add festival</h3>
+      <input type="hidden" id="festival-id">
+      <div class="form">
+        <label>Name <input type="text" id="festival-name" placeholder="Eid-ul-Fitr 2027"></label>
+        <label>Start date <input type="date" id="festival-start"></label>
+        <label>End date <input type="date" id="festival-end"></label>
+      </div>
+      <p class="hint">
+        During the festival, the demand of each category below is multiplied by its number:
+        2 = double, 1.5 = half more, 0.5 = half. The category must be exactly the same as the product's category.
+      </p>
+      <!-- One row per category. addEffectRow() in app.js adds them. -->
+      <div id="effect-rows"></div>
+      <p class="buttons"><button onclick="addEffectRow('', '')">+ Add category</button></p>
+      <p class="buttons">
+        <button class="primary" onclick="saveFestival()">Save</button>
+        <button onclick="clearFestivalForm()">Clear</button>
+      </p>
+      <p class="hint">Eid and Ramadan depend on the moon, so update their dates every year after the moon sighting.</p>
+
+      <h3>Festival list</h3>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Demand change</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="festivals-body">
+            <tr><td colspan="5" class="empty">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
