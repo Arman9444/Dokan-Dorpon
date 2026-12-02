@@ -77,6 +77,8 @@ function showTab(name) {
   if(name==="dashboard"){
     loadDashboard();
     loadChart();
+  }else if(name==="products"){
+    loadProducts();
   }else if(name==="reports"){
     loadReport();
   }
@@ -152,6 +154,128 @@ function shortNumber(value){
     return (value/1000).toFixed(1)+"k";
   }
   return String(Math.round(value));
+}
+
+async function loadProducts(){
+  try {
+    products=await api("/api/products");
+  }catch(err){
+    showMessage(err.message,true);
+    return;
+  }
+  const body = document.getElementById("products-body");
+  if(products.length===0){
+    body.innerHTML=emptyRow(10,"No products yet. Add one above.");
+  }else{
+    body.innerHTML = products.map((p)=>productRow(p)).join("");
+  }
+  fillProductSelect("chart-product","All products",false);
+
+  const cats=[];
+  products.forEach((p)=>{
+    if(!cats.includes(p.category)){
+      cats.push(p.category);
+    }
+  });
+  document.getElementById("category-list").innerHTML = cats.map((c)=>`<option value="${safe(c)}">`).join("");
+}
+
+function productRow(p){
+  return `
+    <tr class="${p.stock<=p.min_stock ? "low" : ""}">
+      <td>${safe(p.name)}</td>
+      <td>${safe(p.category)}</td>
+      <td>${safe(p.unit)}</td>
+      <td class="num">${money(p.buy_price)}</td>
+      <td class="num">${money(p.sell_price)}</td>
+      <td class="num">${p.stock}</td>
+      <td class="num">${p.min_stock}</td>
+      <td class="nowrap">
+        <input type="number" class="discount-input" id="discount-${p.id}" value="${p.discount}" min="0" max="90" step="1">
+        <button class="small" onclick="setDiscount(${p.id})">Set</button>
+      </td>
+      <td class="num">${money(p.final_price)}</td>
+      <td><button class="small" onclick="editProduct(${p.id})">Edit</button></td>
+    </tr>`;
+}
+function fillProductSelect(id, firstText, withStock){
+  const sel=document.getElementById(id);
+  const old = sel.value;
+  let list=`<option value="">${firstText}</option>`;
+  products.forEach((p)=>{
+    let text = safe(p.name);
+    if(withStock){
+      text=text+` (${p.stock} ${safe(p.unit)} left)`;
+    }
+    list = list+`<option value="${p.id}">${text}</option>`;
+  });
+  sel.innerHTML=list;
+  sel.value = old;
+}
+
+async function saveProduct(){
+  const id=document.getElementById("product-id").value;
+  const product = {
+    name: document.getElementById("product-name").value,
+    category: document.getElementById("product-category").value,
+    unit: document.getElementById("product-unit").value,
+    buy_price: Number(document.getElementById("product-buy").value),
+    sell_price: Number(document.getElementById("product-sell").value),
+    min_stock: Number(document.getElementById("product-min").value),
+  };
+  if(!Number.isInteger(product.min_stock)){
+    showMessage("Min stock must be a whole number",true);
+    return;
+  }
+  try {
+    if(id===""){
+      await api("/api/products",product);
+      showMessage("Product added");
+    }else{
+      product.id=Number(id);
+      await api("/api/products/update", product);
+      showMessage("Product updated");
+    }
+    clearProductForm();
+    loadProducts();
+  }catch(err){
+    showMessage(err.message,true);
+  }
+}
+
+function editProduct(id){
+  const p=findProduct(id);
+  document.getElementById("product-id").value = p.id;
+  document.getElementById("product-name").value=p.name;
+  document.getElementById("product-category").value = p.category;
+  document.getElementById("product-unit").value=p.unit;
+  document.getElementById("product-buy").value=p.buy_price;
+  document.getElementById("product-sell").value = p.sell_price;
+  document.getElementById("product-min").value=p.min_stock;
+  document.getElementById("product-form-title").textContent="Edit: "+p.name;
+  document.getElementById("product-name").focus();
+}
+function clearProductForm(){
+  const ids = ["product-id","product-name","product-category","product-unit","product-buy","product-sell","product-min"];
+  ids.forEach((id)=>{
+    document.getElementById(id).value="";
+  });
+  document.getElementById("product-form-title").textContent = "Add product";
+}
+
+async function setDiscount(id){
+  const discount=Number(document.getElementById("discount-"+id).value);
+  if(!Number.isInteger(discount)){
+    showMessage("Discount must be a whole number",true);
+    return;
+  }
+  try {
+    const data = await api("/api/products/discount",{id:id, discount:discount});
+    showMessage(data.message);
+    loadProducts();
+  }catch(err){
+    showMessage(err.message,true);
+  }
 }
 
 function fillReportPeriod(){
@@ -270,6 +394,7 @@ async function start() {
   } catch (err) {
     showMessage(err.message, true);
   }
+  await loadProducts();
   showTab("dashboard");
 }
 function loadSellProducts() {

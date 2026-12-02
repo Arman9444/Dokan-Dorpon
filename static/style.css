@@ -254,6 +254,12 @@ button.small {
   display: flex;
   gap: 8px;
 }
+.discount-input{
+  display: inline-block;
+  width:64px;
+  margin: 0 4px 0 0;
+  padding:4px;
+}
 /* ---------- Tables: blue ruled lines like a ledger page ---------- */
 
 /* A wide table scrolls sideways instead of breaking the page. */
