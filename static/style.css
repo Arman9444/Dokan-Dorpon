@@ -250,6 +250,20 @@ button.small {
   font-size: 13px;
 }
 
+/* One row of the festival form: category, multiplier and its Remove button. */
+.effect-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; /* category gets twice the room */
+  gap: 0 16px;
+  align-items: end;
+  max-width: 560px;
+}
+
+/* The same space below as a label, so the button lines up with the boxes. */
+.effect-row button {
+  margin-bottom: 12px;
+}
+
 .buttons {
   display: flex;
   gap: 8px;

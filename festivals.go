@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -79,7 +80,7 @@ func readFestival(w http.ResponseWriter, r *http.Request)(Festival,bool){
 	_,startErr:=time.Parse("2006-01-02",f.Start)
 	_,endErr:=time.Parse("2006-01-02",f.End)
 	if startErr!=nil || endErr!=nil{
-		http.Error(w,"Start and end must look like 2006-10-14",http.StatusBadRequest)
+		http.Error(w, "Start and end dates must look like 2026-10-14", http.StatusBadRequest)
 		return f,false
 	}
 	if(f.End<f.Start){
@@ -99,7 +100,7 @@ func readFestival(w http.ResponseWriter, r *http.Request)(Festival,bool){
 			return f,false
 		}
 		if(multiplier<=0 || multiplier>10){
-			http.Error(w, "Multiplier must be between 0 and 10", http.StatusBadRequest)
+			http.Error(w, fmt.Sprintf("Multiplier of %s must be more than 0 and at most 10", category), http.StatusBadRequest)
 			return f,false
 		}
 		_,found:=effects[category]

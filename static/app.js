@@ -81,6 +81,8 @@ function showTab(name) {
     loadProducts();
   }else if(name==="reports"){
     loadReport();
+  }else if (name === "festivals") {
+    loadFestivals();
   }
 }
 
@@ -318,6 +320,148 @@ async function loadReport(){
     showMessage(err.message,true);
   }
 }
+// ---------- Festivals ----------
+
+// loadFestivals fills the festival table.
+async function loadFestivals() {
+  try {
+    festivals = await api("/api/festivals");
+  } catch (err) {
+    showMessage(err.message, true);
+    return;
+  }
+
+  const body = document.getElementById("festivals-body");
+  if (festivals.length === 0) {
+    body.innerHTML = emptyRow(5, "No festivals yet. Add one above.");
+  } else {
+    body.innerHTML = festivals.map((f) => festivalRow(f)).join("");
+  }
+}
+
+// festivalRow is one row of the festival table. Each effect (like "Spice x3") is a small tag.
+// A festival that is over is grey, so the ones that still matter stand out.
+function festivalRow(f) {
+  const effects = Object.keys(f.effects)
+    .map((category) => `<span class="tag">${safe(category)} x${f.effects[category]}</span>`)
+    .join(" ");
+  let status = "";
+  if (f.end < serverToday) {
+    status = " <small>(over)</small>";
+  } else if (f.start <= serverToday) {
+    status = " <small>(now)</small>";
+  }
+  return `
+    <tr class="${f.end < serverToday ? "muted" : ""}">
+      <td>${safe(f.name)}${status}</td>
+      <td class="nowrap">${f.start}</td>
+      <td class="nowrap">${f.end}</td>
+      <td>${effects}</td>
+      <td class="nowrap">
+        <button class="small" onclick="editFestival(${f.id})">Edit</button>
+        <button class="small" onclick="deleteFestival(${f.id})">Delete</button>
+      </td>
+    </tr>`;
+}
+
+// addEffectRow adds one "category x multiplier" row to the festival form.
+// insertAdjacentHTML adds it at the end and leaves the rows above alone, so what was typed there stays
+// (innerHTML += would build every row again from the HTML text and lose it).
+function addEffectRow(category, multiplier) {
+  document.getElementById("effect-rows").insertAdjacentHTML("beforeend", `
+    <div class="effect-row">
+      <label>Category <input type="text" class="effect-category" list="category-list" value="${safe(category)}"></label>
+      <label>Multiplier <input type="number" class="effect-multiplier" min="0.1" max="10" step="0.1" value="${multiplier}"></label>
+      <button class="small" onclick="this.parentElement.remove()">Remove</button>
+    </div>`);
+}
+
+// saveFestival adds a new festival when the hidden id is empty, or saves the edit when it is filled.
+// The server checks the name, the dates and every multiplier, and sends back what is wrong.
+async function saveFestival() {
+  const id = document.getElementById("festival-id").value;
+  const festival = {
+    name: document.getElementById("festival-name").value,
+    start: document.getElementById("festival-start").value,
+    end: document.getElementById("festival-end").value,
+    effects: {},
+  };
+  // Each row becomes one category: multiplier pair. A row left fully empty is skipped.
+  // for...of and not forEach, so the "added twice" check can stop the whole function.
+  for (const row of document.querySelectorAll("#effect-rows .effect-row")) {
+    const category = row.querySelector(".effect-category").value.trim();
+    const multiplier = row.querySelector(".effect-multiplier").value;
+    if (category === "" && multiplier === "") {
+      continue;
+    }
+    // Two rows with the same category would quietly keep only the last one.
+    if (Object.hasOwn(festival.effects, category)) {
+      showMessage(category + " is added twice", true);
+      return;
+    }
+    festival.effects[category] = Number(multiplier);
+  }
+  try {
+    if (id === "") {
+      await api("/api/festivals", festival);
+      showMessage("Festival added");
+    } else {
+      festival.id = Number(id);
+      const data = await api("/api/festivals/update", festival);
+      showMessage(data.message);
+    }
+    clearFestivalForm();
+    loadFestivals();
+    loadOccasions(); // the header shows the festivals that are on now or coming soon
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+// editFestival puts one festival into the form, one effect row per category.
+// Save then sends it to /api/festivals/update.
+function editFestival(id) {
+  const f = festivals.find((x) => x.id === id);
+  document.getElementById("festival-id").value = f.id;
+  document.getElementById("festival-name").value = f.name;
+  document.getElementById("festival-start").value = f.start;
+  document.getElementById("festival-end").value = f.end;
+  document.getElementById("effect-rows").innerHTML = "";
+  Object.keys(f.effects).forEach((category) => addEffectRow(category, f.effects[category]));
+  document.getElementById("festival-form-title").textContent = "Edit: " + f.name;
+  document.getElementById("festival-name").focus(); // also scrolls up to the form
+}
+
+// clearFestivalForm empties the form and leaves one empty effect row, so Save adds a new festival again.
+function clearFestivalForm() {
+  const ids = ["festival-id", "festival-name", "festival-start", "festival-end"];
+  ids.forEach((id) => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("effect-rows").innerHTML = "";
+  addEffectRow("", "");
+  document.getElementById("festival-form-title").textContent = "Add festival";
+}
+
+// deleteFestival is the "Delete" button of one festival.
+async function deleteFestival(id) {
+  const f = festivals.find((x) => x.id === id);
+  if (!confirm(`Delete ${f.name}? This can not be undone.`)) {
+    return;
+  }
+  try {
+    const data = await api("/api/festivals/delete", { id: id });
+    showMessage(data.message);
+    // If this festival was open in the form, Save would now try to update a festival that is gone.
+    if (document.getElementById("festival-id").value === String(id)) {
+      clearFestivalForm();
+    }
+    loadFestivals();
+    loadOccasions();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
 
 // ---------- Start ----------
 document.getElementById("chart-year").addEventListener("change", loadChart);
@@ -385,6 +529,7 @@ async function start() {
   await loadOccasions(); // first, because everything below needs serverToday
   document.getElementById("chart-year").value=serverToday.slice(0,4);
   fillReportPeriod();
+  clearFestivalForm(); 
   try {
     const prods = await api("/api/products");
     products = prods;
