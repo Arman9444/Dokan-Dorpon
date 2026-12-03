@@ -1,0 +1,112 @@
+package main
+
+import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"database/sql"
+	"encoding/hex"
+	"log"
+	"net/http"
+)
+
+const (
+	passwordRounds=600000
+	sessionDays=7
+)
+
+func randomHex(n int) (string,error){
+	buf:=make([]byte,n)
+	_,err:=rand.Read(buf)
+	if(err!=nil){
+		return "",err
+	}
+	return hex.EncodeToString(buf),nil
+}
+
+func hashPassword(password string,salt string) string{
+	mac:=hmac.New(sha256.New,[]byte(password))
+	mac.Write([]byte(salt))
+	mac.Write([]byte{0,0,0,1})
+	sum:=mac.Sum(nil)
+	out:=make([]byte,len(sum))
+	copy(out,sum)
+	for i:=1;i<passwordRounds;i++{
+		mac.Reset()
+		mac.Write(sum)
+		sum=mac.Sum(sum[:0])
+		for j:=range out{
+			out[j]^=sum[j]
+		}
+	}
+	return hex.EncodeToString(out)
+}
+
+func ownerExists() (bool,error){
+	var count int
+	err:=db.QueryRow("SELECT COUNT(*) FROM owner").Scan(&count)
+	return count>0,err
+}
+
+func createOwner(username,password string) error{
+	salt,err:=randomHex(16)
+	if(err!=nil){
+		return err
+	}
+	_,err=db.Exec("INSERT INTO owner (id, username, salt, password_hash) VALUES (1, ?, ?, ?)",
+		username,salt,hashPassword(password,salt))
+	return err
+}
+
+func passwordMatches(username,password string) (bool,error){
+	var salt,savedHash string
+	err:=db.QueryRow("SELECT salt, password_hash FROM owner WHERE username = ?",username).Scan(&salt,&savedHash)
+	if(err==sql.ErrNoRows){
+		return false,nil
+	}
+	if(err!=nil){
+		return false,err
+	}
+	typedHash:=hashPassword(password,salt)
+	return subtle.ConstantTimeCompare([]byte(typedHash),[]byte(savedHash))==1,nil
+}
+
+func startSession(w http.ResponseWriter) error{
+	token,err:=randomHex(32)
+	if(err!=nil){
+		return err
+	}
+	_,err=db.Exec("DELETE FROM sessions WHERE created <= ?",daysFromToday(-sessionDays))
+	if(err!=nil){
+		return err
+	}
+	_,err=db.Exec("INSERT INTO sessions (token, created) VALUES (?, ?)",token,today())
+	if(err!=nil){
+		return err
+	}
+	http.SetCookie(w,&http.Cookie{
+		Name: "session",
+		Value: token,
+		Path: "/",
+		MaxAge: sessionDays*24*60*60,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	return nil
+}
+
+func isLoggedIn(r *http.Request) bool{
+	cookie,err:=r.Cookie("session")
+	if(err!=nil){
+		return false
+	}
+	var count int
+	err=db.QueryRow("SELECT COUNT(*) FROM sessions WHERE token = ? AND created > ?",
+		cookie.Value,daysFromToday(-sessionDays)).Scan(&count)
+	if(err!=nil){
+		log.Println("could not check the session:",err)
+		return false
+	}
+	return count>0
+}
