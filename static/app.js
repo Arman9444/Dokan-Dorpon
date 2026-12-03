@@ -79,6 +79,8 @@ function showTab(name) {
     loadChart();
   }else if(name==="products"){
     loadProducts();
+  }else if (name === "sell") {
+    loadRecentSales();
   }else if(name==="reports"){
     loadReport();
   }else if (name === "festivals") {
@@ -171,6 +173,7 @@ async function loadProducts(){
   }else{
     body.innerHTML = products.map((p)=>productRow(p)).join("");
   }
+  fillProductSelect("sell-product", "-- Select product --", true);
   fillProductSelect("chart-product","All products",false);
 
   const cats=[];
@@ -180,6 +183,8 @@ async function loadProducts(){
     }
   });
   document.getElementById("category-list").innerHTML = cats.map((c)=>`<option value="${safe(c)}">`).join("");
+  
+  updateTotal();
 }
 
 function productRow(p){
@@ -277,6 +282,70 @@ async function setDiscount(id){
     loadProducts();
   }catch(err){
     showMessage(err.message,true);
+  }
+}
+// ---------- Sell ----------
+
+// updateTotal shows the price after discount and quantity x price.
+// It runs on every change of the product or the quantity.
+function updateTotal() {
+  const p = findProduct(document.getElementById("sell-product").value);
+  const quantity = Number(document.getElementById("sell-qty").value);
+  let price = 0;
+  if (p) {
+    price = p.final_price;
+  }
+  document.getElementById("sell-price").textContent = money(price);
+  document.getElementById("sell-total").textContent = money(quantity * price);
+}
+
+// sell saves a sale. The server checks the stock and takes from the batches first-expire-first-out.
+async function sell() {
+  const productID = Number(document.getElementById("sell-product").value);
+  const quantity = Number(document.getElementById("sell-qty").value);
+  if (productID === 0) {
+    showMessage("Select a product first", true);
+    return;
+  }
+  if (!Number.isInteger(quantity)) {
+    showMessage("Quantity must be a whole number", true);
+    return;
+  }
+  try {
+    const data = await api("/api/sales", { product_id: productID, quantity: quantity });
+    showMessage(`${data.message}. Total: ${money(data.total)}`);
+    document.getElementById("sell-qty").value = 1;
+    loadRecentSales();
+    loadProducts(); // the stock changed
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+// loadRecentSales fills the table of the last 15 sales.
+async function loadRecentSales() {
+  try {
+    const sales = await api("/api/sales/recent");
+    const body = document.getElementById("recent-body");
+    if (sales.length === 0) {
+      body.innerHTML = emptyRow(6, "No sales yet");
+      return;
+    }
+    body.innerHTML = sales
+      .map(
+        (s) => `
+        <tr>
+          <td class="nowrap">${s.sale_date}</td>
+          <td>${safe(s.product_name)}</td>
+          <td class="num">${s.quantity}</td>
+          <td class="num">${money(s.sell_price)}</td>
+          <td class="num">${s.discount}</td>
+          <td class="num">${money(s.total)}</td>
+        </tr>`
+      )
+      .join("");
+  } catch (err) {
+    showMessage(err.message, true);
   }
 }
 
@@ -464,6 +533,9 @@ async function deleteFestival(id) {
 }
 
 // ---------- Start ----------
+// Inputs and dropdowns use addEventListener; buttons use onclick="..." in index.html.
+document.getElementById("sell-product").addEventListener("change", updateTotal);
+document.getElementById("sell-qty").addEventListener("input", updateTotal);
 document.getElementById("chart-year").addEventListener("change", loadChart);
 document.getElementById("chart-product").addEventListener("change",loadChart);
 document.getElementById("chart-metric").addEventListener("change", ()=>{
@@ -533,67 +605,11 @@ async function start() {
   try {
     const prods = await api("/api/products");
     products = prods;
-    loadSellProducts();
     loadStockInProducts();
-    await loadRecentSales();
   } catch (err) {
     showMessage(err.message, true);
   }
   await loadProducts();
   showTab("dashboard");
 }
-function loadSellProducts() {
-  const sel = document.getElementById("sell-product");
-  sel.innerHTML = products.map(p =>
-    `<option value="${p.id}">${safe(p.name)} (Stock: ${p.stock})</option>`
-  ).join("");
-  updateSellTotal();
-}
-
-function updateSellTotal() {
-  const sel = document.getElementById("sell-product");
-  const qty = Number(document.getElementById("sell-qty").value) || 0;
-  const p = findProduct(sel.value);
-  const total = p ? p.sell_price * (1 - p.discount / 100) * qty : 0;
-  document.getElementById("sell-total").textContent = "৳" + money(total);
-}
-
-document.getElementById("sell-product").addEventListener("change", updateSellTotal);
-document.getElementById("sell-qty").addEventListener("input", updateSellTotal);
-
-document.getElementById("sell-form").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const productID = Number(document.getElementById("sell-product").value);
-  const qty = Number(document.getElementById("sell-qty").value);
-  try {
-    await api("/api/sales", { product_id: productID, quantity: qty });
-    showMessage("Sale saved");
-    document.getElementById("sell-form").reset();
-    await loadRecentSales();
-    products = await api("/api/products");
-    loadSellProducts();
-  } catch (err) {
-    showMessage(err.message, true);
-  }
-});
-
-async function loadRecentSales() {
-  const sales = await api("/api/sales/recent");
-  const tbody = document.getElementById("sell-table");
-  if (sales.length === 0) {
-    tbody.innerHTML = emptyRow(6, "No sales yet");
-    return;
-  }
-  tbody.innerHTML = sales.map(s => `
-    <tr>
-      <td>${safe(s.product_name)}</td>
-      <td>${s.quantity}</td>
-      <td>৳${money(s.sell_price)}</td>
-      <td>${s.discount}%</td>
-      <td>৳${money(s.total)}</td>
-      <td>${s.sale_date}</td>
-    </tr>
-  `).join("");
-}
-
 start();
