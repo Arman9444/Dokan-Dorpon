@@ -174,6 +174,7 @@ async function loadProducts(){
     body.innerHTML = products.map((p)=>productRow(p)).join("");
   }
   fillProductSelect("sell-product", "-- Select product --", true);
+  fillProductSelect("stock-product", "-- Select product --", true);
   fillProductSelect("chart-product","All products",false);
 
   const cats=[];
@@ -344,6 +345,40 @@ async function loadRecentSales() {
         </tr>`
       )
       .join("");
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+// ---------- Stock in ----------
+
+// fillBuyPrice puts the last buy price of the picked product into the form. It can still be changed.
+function fillBuyPrice() {
+  const p = findProduct(document.getElementById("stock-product").value);
+  document.getElementById("stock-buy").value = p ? p.buy_price : "";
+}
+
+// stockIn saves a purchase: the server makes a new batch and adds the quantity to the stock.
+async function stockIn() {
+  const data = {
+    product_id: Number(document.getElementById("stock-product").value),
+    quantity: Number(document.getElementById("stock-qty").value),
+    buy_price: Number(document.getElementById("stock-buy").value),
+    expiry_date: document.getElementById("stock-expiry").value, // "" (never expires) or "YYYY-MM-DD"
+  };
+  if (data.product_id === 0) {
+    showMessage("Select a product first", true);
+    return;
+  }
+  if (!Number.isInteger(data.quantity)) {
+    showMessage("Quantity must be a whole number", true);
+    return;
+  }
+  try {
+    const answer = await api("/api/purchases", data);
+    showMessage(answer.message);
+    document.getElementById("stock-qty").value = "";
+    document.getElementById("stock-expiry").value = "";
+    loadProducts(); // the stock changed
   } catch (err) {
     showMessage(err.message, true);
   }
@@ -536,6 +571,7 @@ async function deleteFestival(id) {
 // Inputs and dropdowns use addEventListener; buttons use onclick="..." in index.html.
 document.getElementById("sell-product").addEventListener("change", updateTotal);
 document.getElementById("sell-qty").addEventListener("input", updateTotal);
+document.getElementById("stock-product").addEventListener("change", fillBuyPrice);
 document.getElementById("chart-year").addEventListener("change", loadChart);
 document.getElementById("chart-product").addEventListener("change",loadChart);
 document.getElementById("chart-metric").addEventListener("change", ()=>{
@@ -562,27 +598,8 @@ function loadStockInProducts() {
   sel.innerHTML = products.map(p =>
     `<option value="${p.id}">${safe(p.name)}</option>`
   ).join("");
+  loadReport();
 }
-
-document.getElementById("stock-in-form").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const productID = Number(document.getElementById("si-product").value);
-  const qty = Number(document.getElementById("si-qty").value);
-  const price = Number(document.getElementById("si-price").value);
-  const expiry = document.getElementById("si-expiry").value;
-  try {
-    await api("/api/purchases", {
-      product_id: productID,
-      quantity: qty,
-      buy_price: price,
-      expiry_date: expiry,
-    });
-    showMessage("Stock added");
-    document.getElementById("stock-in-form").reset();
-  } catch (err) {
-    showMessage(err.message, true);
-  }
-});
 
 
 // A click outside the menu, or the Escape key, closes it.
@@ -600,15 +617,9 @@ document.addEventListener("keydown", (event) => {
 async function start() {
   await loadOccasions(); // first, because everything below needs serverToday
   document.getElementById("chart-year").value=serverToday.slice(0,4);
+  document.getElementById("stock-expiry").min = serverToday; // the date picker can not pick a past day
   fillReportPeriod();
   clearFestivalForm(); 
-  try {
-    const prods = await api("/api/products");
-    products = prods;
-    loadStockInProducts();
-  } catch (err) {
-    showMessage(err.message, true);
-  }
   await loadProducts();
   showTab("dashboard");
 }

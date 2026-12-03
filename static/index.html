@@ -149,21 +149,21 @@
 
     <section id="stock-in" class="hidden">
       <h2>Stock in</h2>
-      <form id="stock-in-form">
+            <div class="form">
         <label>Product
-          <select id="si-product"></select>
+          <select id="stock-product">
+            <option value="">-- Select product --</option>
+          </select>
         </label>
-        <label>Quantity
-          <input type="number" id="si-qty" min="1" required>
-        </label>
-        <label>Buy price (৳)
-          <input type="number" id="si-price" min="0.01" step="0.01" required>
-        </label>
-        <label>Expiry date (leave empty if no expiry)
-          <input type="date" id="si-expiry">
-        </label>
-        <button type="submit">Add stock</button>
-      </form>
+        <label>Quantity <input type="number" id="stock-qty" min="1" step="1"></label>
+        <label>Buy price (৳ per unit) <input type="number" id="stock-buy" min="0" step="0.01"></label>
+        <label>Expiry date (optional) <input type="date" id="stock-expiry"></label>
+      </div>
+      <p class="buttons"><button class="primary" onclick="stockIn()">Add stock</button></p>
+      <p class="hint">
+        Every purchase is saved as a batch with its own expiry date. When you sell, the batch that expires
+        first is used first (FEFO). Leave the expiry date empty if the item never expires.
+      </p>
     </section>
 
 
