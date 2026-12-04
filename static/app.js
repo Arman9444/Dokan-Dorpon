@@ -23,6 +23,9 @@ async function api(url, data) {
   } catch (err) {
     throw new Error('Can not reach the server. Is "go run ." still running?');
   }
+  if(res.status===401){
+    location.href="/login.html";
+  }
   if (!res.ok) {
     throw new Error((await res.text()).trim());
   }
@@ -105,6 +108,15 @@ async function loadOccasions() {
     document.getElementById("upcoming").textContent = coming.length > 0 ? coming.join(", ") : "None";
   } catch (err) {
     showMessage(err.message, true);
+  }
+}
+
+async function logout(){
+  try{
+    await api("/api/logout",{});
+    location.href="/login.html";
+  }catch(err){
+    showMessage(err.message,true);
   }
 }
 

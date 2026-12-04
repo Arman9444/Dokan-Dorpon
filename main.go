@@ -13,6 +13,7 @@ func main() {
 	//
 
 	demoDate:=flag.String("today","","demo mode: pretent today is this date, like 2026-05-14")
+	reset:=flag.Bool("reset-login",false,"delete the owner account; the next login creates a new one")
 	flag.Parse()//reading flag from terminal
 	fileName:="grocery.db"
 	if(*demoDate!=""){
@@ -20,8 +21,15 @@ func main() {
 	}
 	openDatabase(fileName)
 	createTables()
+	if(*reset){
+		resetLogin()
+	}
 	insertDefaultFestivals()
 	insertSampleData()
+
+	http.HandleFunc("GET /api/login",loginStatus)
+	http.HandleFunc("POST /api/login",login)
+	http.HandleFunc("POST /api/logout",logout)
 
 	http.HandleFunc("GET /api/products", listProducts)
 	http.HandleFunc("POST /api/products", addProduct)
@@ -55,5 +63,5 @@ func main() {
 	http.Handle("GET /", fs)
 
 	fmt.Println("Server running at http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	log.Fatal(http.ListenAndServe(":8080",http.HandlerFunc(checkLogin)))
 }

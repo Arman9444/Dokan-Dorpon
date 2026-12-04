@@ -7,14 +7,21 @@ import (
 	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
+	"fmt"
 	"log"
 	"net/http"
+	"strings"
 )
 
 const (
 	passwordRounds=600000
 	sessionDays=7
 )
+
+type LoginRequest struct{
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
 
 func randomHex(n int) (string,error){
 	buf:=make([]byte,n)
@@ -109,4 +116,101 @@ func isLoggedIn(r *http.Request) bool{
 		return false
 	}
 	return count>0
+}
+
+func loginStatus(w http.ResponseWriter,r *http.Request){
+	exists,err:=ownerExists()
+	if(err!=nil){
+		http.Error(w,err.Error(),http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w,map[string]bool{"has_owner": exists})
+}
+
+func login(w http.ResponseWriter,r *http.Request){
+	var req LoginRequest
+	if(!readJSON(w,r,&req)){
+		return
+	}
+	req.Username=strings.TrimSpace(req.Username)
+
+	exists,err:=ownerExists()
+	if(err!=nil){
+		http.Error(w,err.Error(),http.StatusInternalServerError)
+		return
+	}
+
+	if(!exists){
+		if(req.Username=="" || len(req.Password)<6){
+			http.Error(w,"Pick a username and a password of at least 6 characters",http.StatusBadRequest)
+			return
+		}
+		err=createOwner(req.Username,req.Password)
+		if(err!=nil){
+			http.Error(w,err.Error(),http.StatusInternalServerError)
+			return
+		}
+	}else{
+		ok,err:=passwordMatches(req.Username,req.Password)
+		if(err!=nil){
+			http.Error(w,err.Error(),http.StatusInternalServerError)
+			return
+		}
+		if(!ok){
+			http.Error(w,"Wrong username or password",http.StatusUnauthorized)
+			return
+		}
+	}
+
+	err=startSession(w)
+	if(err!=nil){
+		http.Error(w,err.Error(),http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w,map[string]string{"message": "Logged in"})
+}
+
+func logout(w http.ResponseWriter,r *http.Request){
+	cookie,err:=r.Cookie("session")
+	if(err==nil){
+		_,err=db.Exec("DELETE FROM sessions WHERE token = ?",cookie.Value)
+		if(err!=nil){
+			http.Error(w,err.Error(),http.StatusInternalServerError)
+			return
+		}
+	}
+	http.SetCookie(w,&http.Cookie{Name: "session",Value: "",Path: "/",MaxAge: -1})
+	writeJSON(w,map[string]string{"message": "Logged out"})
+}
+
+func checkLogin(w http.ResponseWriter,r *http.Request){
+	path:=r.URL.Path
+	open:=path=="/login.html" || path=="/style.css" || path=="/api/login" || path=="/api/logout"
+	if(open || isLoggedIn(r)){
+		http.DefaultServeMux.ServeHTTP(w,r)
+		return
+	}
+	if(strings.HasPrefix(path,"/api/")){
+		http.Error(w,"Please log in first",http.StatusUnauthorized)
+		return
+	}
+	http.Redirect(w,r,"/login.html",http.StatusSeeOther)
+}
+
+func resetLogin(){
+	tx,err:=db.Begin()
+	if(err!=nil){
+		log.Fatal(err)
+	}
+	defer tx.Rollback()
+
+	_,err=tx.Exec("DELETE FROM sessions; DELETE FROM owner")
+	if(err!=nil){
+		log.Fatal(err)
+	}
+	err=tx.Commit()
+	if(err!=nil){
+		log.Fatal(err)
+	}
+	fmt.Println("Login reset: open the page and create a new owner account")
 }
