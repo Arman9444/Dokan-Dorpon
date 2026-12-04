@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - Dokan Dorpon</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📒</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Dokan Dorpon <span class="bangla" lang="bn">দোকান দর্পণ</span></h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="login">
+      <h2 id="login-title">Log in</h2>
+      <p id="first-run" class="hint hidden">
+        First run: there is no owner account yet. The username and password you type now become the owner's.
+      </p>
+      <div id="message" class="message error hidden"></div>
+
+      <form id="login-form">
+        <label>Username <input id="username" autocomplete="username" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+        <button id="login-button" class="primary" type="submit">Log in</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    function showError(text){
+      const box=document.getElementById("message");
+      box.textContent=text;
+      box.classList.remove("hidden");
+    }
+
+    async function loadStatus(){
+      try{
+        const res=await fetch("/api/login");
+        const data=await res.json();
+        if(!data.has_owner){
+          document.getElementById("login-title").textContent="Create the owner account";
+          document.getElementById("first-run").classList.remove("hidden");
+          document.getElementById("login-button").textContent="Create and log in";
+          document.getElementById("password").autocomplete="new-password";
+        }
+      }catch(err){
+        showError('Can not reach the server. Is "go run ." still running?');
+      }
+    }
+
+    document.getElementById("login-form").addEventListener("submit",async (event)=>{
+      event.preventDefault();
+      const button=document.getElementById("login-button");
+      button.disabled=true;
+      try{
+        const res=await fetch("/api/login",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            username:document.getElementById("username").value,
+            password:document.getElementById("password").value,
+          }),
+        });
+        if(!res.ok){
+          showError((await res.text()).trim());
+          return;
+        }
+        location.href="/";
+      }catch(err){
+        showError('Can not reach the server. Is "go run ." still running?');
+      }finally{
+        button.disabled=false;
+      }
+    });
+
+    loadStatus();
+  </script>
+</body>
+</html>
