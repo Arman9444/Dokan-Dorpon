@@ -126,10 +126,70 @@ async function loadDashboard(){
     document.getElementById("today-income").textContent = money(report.total_income);
     document.getElementById("today-profit").textContent=money(report.total_profit);
     document.getElementById("today-items").textContent = report.total_qty;
+
+    const alerts = await api("/api/alerts");
+
+    const lowBody = document.getElementById("low-stock-body");
+    if (alerts.low_stock.length === 0) {
+      lowBody.innerHTML = emptyRow(3, "No product is low on stock");
+    } else {
+      lowBody.innerHTML = alerts.low_stock
+        .map(
+          (p) => `
+          <tr>
+            <td>${safe(p.name)}</td>
+            <td class="num">${p.stock} ${safe(p.unit)}</td>
+            <td class="num">${p.min_stock}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    const expiryBody = document.getElementById("expiry-body");
+    if (alerts.expiry.length === 0) {
+      expiryBody.innerHTML = emptyRow(4, "Nothing expires in the next 7 days");
+    } else {
+      expiryBody.innerHTML = alerts.expiry.map((a) => expiryRow(a)).join("");
+    }
   }catch(err){
     showMessage(err.message,true);
   }
 }
+
+// expiryRow is one row of the expiry table. Only an expired batch gets the "Remove from stock" button.
+function expiryRow(a) {
+  let status = a.days_left === 1 ? "1 day left" : `${a.days_left} days left`;
+  let button = "";
+  if (a.expired) {
+    status = "expired";
+    button = `<button class="small" onclick="removeBatch(${a.batch_id})">Remove from stock</button>`;
+  } else if (a.days_left === 0) {
+    status = "expires today";
+  }
+  return `
+    <tr class="${a.expired ? "expired" : ""}">
+      <td>${safe(a.name)}</td>
+      <td class="num">${a.remaining} ${safe(a.unit)}</td>
+      <td class="nowrap">${a.expiry_date} <small>(${status})</small></td>
+      <td>${button}</td>
+    </tr>`;
+}
+
+// removeBatch is the "Remove from stock" button of an expired batch.
+async function removeBatch(batchID) {
+  if (!confirm("Remove this expired batch from stock? This can not be undone.")) {
+    return;
+  }
+  try {
+    const data = await api("/api/purchases/remove-expired", { batch_id: batchID });
+    showMessage(`${data.message} (${data.removed} removed)`);
+    loadDashboard();
+    loadProducts();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
 
 async function loadChart(){
   let url="/api/chart?year="+document.getElementById("chart-year").value;
