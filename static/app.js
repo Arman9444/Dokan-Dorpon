@@ -86,6 +86,8 @@ function showTab(name) {
     loadRecentSales();
   }else if(name==="reports"){
     loadReport();
+  } else if (name === "suggestions") {
+    loadSuggestions();
   }else if (name === "festivals") {
     loadFestivals();
   }
@@ -496,6 +498,73 @@ async function loadReport(){
     showMessage(err.message,true);
   }
 }
+// ---------- Suggestions ----------
+
+// loadSuggestions fills both tables: how much to buy (with the reasons) and the discount suggestions.
+async function loadSuggestions() {
+  try {
+    const buy = await api("/api/suggestions/buy");
+    const buyBody = document.getElementById("buy-body");
+    if (buy.length === 0) {
+      buyBody.innerHTML = emptyRow(6, "No products yet");
+    } else {
+      buyBody.innerHTML = buy.map((s) => buyRow(s)).join("");
+    }
+
+    const discounts = await api("/api/suggestions/discount");
+    const discountBody = document.getElementById("discount-body");
+    if (discounts.length === 0) {
+      discountBody.innerHTML = emptyRow(5, "No discount needed right now");
+    } else {
+      discountBody.innerHTML = discounts.map((s) => discountRow(s)).join("");
+    }
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+// buyRow is one row of "What to buy". Each reason (like "Durga Puja 2026 x2") is a small tag.
+// Rows with nothing to buy are grey, so the eye goes to the ones that matter.
+function buyRow(s) {
+  let reasons = "-";
+  if (s.reasons.length > 0) {
+    reasons = s.reasons.map((r) => `<span class="tag">${safe(r)}</span>`).join(" ");
+  }
+  return `
+    <tr class="${s.buy > 0 ? "" : "muted"}">
+      <td>${safe(s.name)}</td>
+      <td class="num">${s.stock} ${safe(s.unit)}</td>
+      <td class="num">${s.avg_daily}</td>
+      <td class="num">${s.expected} <small>(${s.cover_days} days)</small></td>
+      <td class="num"><b>${s.buy}</b> ${safe(s.unit)}</td>
+      <td>${reasons}</td>
+    </tr>`;
+}
+
+// discountRow is one row of the discount suggestions, with an "Apply" button.
+function discountRow(s) {
+  return `
+    <tr>
+      <td>${safe(s.name)}</td>
+      <td class="num">${s.current}</td>
+      <td class="num"><b>${s.suggested}</b></td>
+      <td>${safe(s.reason)}</td>
+      <td><button class="small primary" onclick="applyDiscount(${s.product_id}, ${s.suggested})">Apply</button></td>
+    </tr>`;
+}
+
+// applyDiscount is the "Apply" button: it saves the suggested discount for that product.
+async function applyDiscount(id, percent) {
+  try {
+    await api("/api/products/discount", { id: id, discount: percent });
+    showMessage(`${percent}% discount applied`);
+    loadSuggestions();
+    loadProducts();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
 // ---------- Festivals ----------
 
 // loadFestivals fills the festival table.
