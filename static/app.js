@@ -86,6 +86,8 @@ function showTab(name) {
     loadRecentSales();
   }else if(name==="reports"){
     loadReport();
+  } else if (name === "suggestions") {
+    loadSuggestions();
   }else if (name === "festivals") {
     loadFestivals();
   }
@@ -126,10 +128,70 @@ async function loadDashboard(){
     document.getElementById("today-income").textContent = money(report.total_income);
     document.getElementById("today-profit").textContent=money(report.total_profit);
     document.getElementById("today-items").textContent = report.total_qty;
+
+    const alerts = await api("/api/alerts");
+
+    const lowBody = document.getElementById("low-stock-body");
+    if (alerts.low_stock.length === 0) {
+      lowBody.innerHTML = emptyRow(3, "No product is low on stock");
+    } else {
+      lowBody.innerHTML = alerts.low_stock
+        .map(
+          (p) => `
+          <tr>
+            <td>${safe(p.name)}</td>
+            <td class="num">${p.stock} ${safe(p.unit)}</td>
+            <td class="num">${p.min_stock}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    const expiryBody = document.getElementById("expiry-body");
+    if (alerts.expiry.length === 0) {
+      expiryBody.innerHTML = emptyRow(4, "Nothing expires in the next 7 days");
+    } else {
+      expiryBody.innerHTML = alerts.expiry.map((a) => expiryRow(a)).join("");
+    }
   }catch(err){
     showMessage(err.message,true);
   }
 }
+
+// expiryRow is one row of the expiry table. Only an expired batch gets the "Remove from stock" button.
+function expiryRow(a) {
+  let status = a.days_left === 1 ? "1 day left" : `${a.days_left} days left`;
+  let button = "";
+  if (a.expired) {
+    status = "expired";
+    button = `<button class="small" onclick="removeBatch(${a.batch_id})">Remove from stock</button>`;
+  } else if (a.days_left === 0) {
+    status = "expires today";
+  }
+  return `
+    <tr class="${a.expired ? "expired" : ""}">
+      <td>${safe(a.name)}</td>
+      <td class="num">${a.remaining} ${safe(a.unit)}</td>
+      <td class="nowrap">${a.expiry_date} <small>(${status})</small></td>
+      <td>${button}</td>
+    </tr>`;
+}
+
+// removeBatch is the "Remove from stock" button of an expired batch.
+async function removeBatch(batchID) {
+  if (!confirm("Remove this expired batch from stock? This can not be undone.")) {
+    return;
+  }
+  try {
+    const data = await api("/api/purchases/remove-expired", { batch_id: batchID });
+    showMessage(`${data.message} (${data.removed} removed)`);
+    loadDashboard();
+    loadProducts();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
 
 async function loadChart(){
   let url="/api/chart?year="+document.getElementById("chart-year").value;
@@ -436,6 +498,73 @@ async function loadReport(){
     showMessage(err.message,true);
   }
 }
+// ---------- Suggestions ----------
+
+// loadSuggestions fills both tables: how much to buy (with the reasons) and the discount suggestions.
+async function loadSuggestions() {
+  try {
+    const buy = await api("/api/suggestions/buy");
+    const buyBody = document.getElementById("buy-body");
+    if (buy.length === 0) {
+      buyBody.innerHTML = emptyRow(6, "No products yet");
+    } else {
+      buyBody.innerHTML = buy.map((s) => buyRow(s)).join("");
+    }
+
+    const discounts = await api("/api/suggestions/discount");
+    const discountBody = document.getElementById("discount-body");
+    if (discounts.length === 0) {
+      discountBody.innerHTML = emptyRow(5, "No discount needed right now");
+    } else {
+      discountBody.innerHTML = discounts.map((s) => discountRow(s)).join("");
+    }
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
+// buyRow is one row of "What to buy". Each reason (like "Durga Puja 2026 x2") is a small tag.
+// Rows with nothing to buy are grey, so the eye goes to the ones that matter.
+function buyRow(s) {
+  let reasons = "-";
+  if (s.reasons.length > 0) {
+    reasons = s.reasons.map((r) => `<span class="tag">${safe(r)}</span>`).join(" ");
+  }
+  return `
+    <tr class="${s.buy > 0 ? "" : "muted"}">
+      <td>${safe(s.name)}</td>
+      <td class="num">${s.stock} ${safe(s.unit)}</td>
+      <td class="num">${s.avg_daily}</td>
+      <td class="num">${s.expected} <small>(${s.cover_days} days)</small></td>
+      <td class="num"><b>${s.buy}</b> ${safe(s.unit)}</td>
+      <td>${reasons}</td>
+    </tr>`;
+}
+
+// discountRow is one row of the discount suggestions, with an "Apply" button.
+function discountRow(s) {
+  return `
+    <tr>
+      <td>${safe(s.name)}</td>
+      <td class="num">${s.current}</td>
+      <td class="num"><b>${s.suggested}</b></td>
+      <td>${safe(s.reason)}</td>
+      <td><button class="small primary" onclick="applyDiscount(${s.product_id}, ${s.suggested})">Apply</button></td>
+    </tr>`;
+}
+
+// applyDiscount is the "Apply" button: it saves the suggested discount for that product.
+async function applyDiscount(id, percent) {
+  try {
+    await api("/api/products/discount", { id: id, discount: percent });
+    showMessage(`${percent}% discount applied`);
+    loadSuggestions();
+    loadProducts();
+  } catch (err) {
+    showMessage(err.message, true);
+  }
+}
+
 // ---------- Festivals ----------
 
 // loadFestivals fills the festival table.
