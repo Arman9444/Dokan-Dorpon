@@ -24,14 +24,15 @@ suggests how much to buy based on **festivals and seasons** in Bangladesh.
 | **Stock in** | Record a purchase: quantity, buy price, optional expiry date |
 | **Reports** | Daily / monthly / yearly report per product: sold qty, income, cost, profit, totals, best product |
 | **Suggestions** | How much to buy (festival + season aware), discount suggestions with an "Apply" button |
-
+| **Festivals** | Add, edit and delete festivals: dates + a demand multiplier per category (e.g. Spice x3) |
 Key rules:
 
 - Stock changes in **only 3 ways**: a purchase (+), a sale (−), removing an expired batch (−). A new product starts with 0 stock.
 - Every purchase is a **batch**. When we sell, the batch that **expires first is used first** (FEFO).
 - Each sale saves **that day's buy price and sell price**, so old profit stays correct even if prices change later.
-- Demand multipliers for Ramadan, Eid-ul-Fitr, Pohela Boishakh, Qurbani Eid, Durga Puja and the
-  Summer / Monsoon / Winter seasons are written in the code.
+- Festivals live in the database. On the first run it gets Ramadan, Eid-ul-Fitr, Pohela Boishakh, Qurbani Eid and
+  Durga Puja (2026–2027); the shop changes them in the **Festivals** tab. The Summer / Monsoon / Winter seasons are
+  written in the code.
 
 ---
 
@@ -47,6 +48,8 @@ dokan-dorpon/
 ├── products.go       list / add / edit products, set discount
 ├── sales.go          sell, recent sales, stock in, remove expired batch
 ├── demand.go         festivals + seasons, multiplier, buy suggestions, occasions
+├── festivals.go      list / add / edit / delete festivals, default festivals on the first run
+├── demo.go           demo mode: run the app as if today were another date (-today flag)
 ├── auth.go           owner login: password hash, session cookie, checkLogin before every request
 ├── suggestions.go    alerts (low stock, expiry) + discount suggestions
 ├── reports.go        daily / monthly / yearly report, chart data
@@ -156,6 +159,34 @@ rm grocery.db
 ```
 
 ---
+## Demo mode: test festivals on any date
+
+Festivals only show when their dates are near. To see one without waiting, start the server with a pretend date:
+
+```
+go run . -today=2026-10-15
+```
+
+The whole app then acts as if that day is today: the header (marked `(demo)`), buy suggestions, discounts,
+expiry alerts, reports, and the sample data, which is made fresh around that date every time. Demo mode uses its own
+database in the system's temp folder, so `grocery.db` is never touched. Stop with Ctrl + C, start again with
+another date, or without `-today` for the normal app.
+
+Good dates to try:
+
+| `-today=` | What you will see |
+|---|---|
+| `2026-10-15` | Durga Puja is on: Sugar, Milk, Ghee x2, Soybean Oil x1.5. Sugar suggestion is about 67 kg (the example in the VIVA_GUIDE) |
+| `2026-03-16` | Ramadan + Eid-ul-Fitr + Summer at the same time: Sugar gets both reasons (x1.5 × x2 = x3), Chola and Khejur x4. Pohela Boishakh is coming |
+| `2026-05-14` | Qurbani Eid starts in 3 days, so only the last 4 of the 7 days get spices x3 and Onion/Potato/Oil x1.5. Cold Drinks x2 (Summer) |
+| `2026-08-20` | Monsoon: Onion and Potato are bought for 14 days with "Low market supply". Durga Puja is coming |
+| `2027-02-05` | Winter (Tea x1.5, Ice Cream x0.5) and Ramadan 2027 starts in 4 days |
+
+To add your own festival, open the **Festivals** tab, give it a name, start and end date, and one row per
+category (for example `Rice` x `3`). The effect only hits products whose category is exactly that name.
+In demo mode the festival goes into the temporary demo database, so it is gone on the next start.
+
+---
 
 ## API
 
@@ -175,6 +206,10 @@ rm grocery.db
 | GET | `/api/suggestions/buy` | How much to buy |
 | GET | `/api/suggestions/discount` | Discount suggestions |
 | GET | `/api/alerts` | Low stock + expiry alerts |
+| GET | `/api/festivals` | All festivals, earliest first |
+| POST | `/api/festivals` | Add a festival: `{"name","start","end","effects":{"Rice":3}}` |
+| POST | `/api/festivals/update` | Edit a festival (same body + `id`) |
+| POST | `/api/festivals/delete` | Delete a festival: `{"id":10}` |
 | GET | `/api/login` | `{"has_owner":true}`, or `false` on the first run (open without login) |
 | POST | `/api/login` | Log in, or create the owner on the first run: `{"username","password"}` (open without login) |
 | POST | `/api/logout` | Log out: deletes the session (open without login) |
@@ -221,7 +256,7 @@ We are building the project step by step. `go build` must pass after every step.
 - [ ] `reports.go` (report, chart)
 - [ ] `static/index.html` + `static/style.css` (khata ledger design)
 - [ ] `static/app.js` (all tabs)
-- [ ] Full test: every API with curl + every tab in the browser
+- [x] Full test: every API with curl + every tab in the browser
 
 ---
 
