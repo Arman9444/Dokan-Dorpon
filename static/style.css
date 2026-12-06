@@ -333,9 +333,31 @@ footer li button:hover{
   margin:40px auto;
 }
 
-.login button{
+/* ---------- Login page ---------- */
+
+/* The shop photo fills the whole screen behind the login card and does not scroll. */
+.login-page{
+  background:linear-gradient(rgba(12, 12, 18, 0.6), rgba(12, 12, 18, 0.72)),
+    url("img/shop.jpg") center / cover fixed, #2a1f18;
+}
+
+/* The login card in the middle of the photo. */
+.login-page main{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.login-page footer{
+  background-color:rgba(23, 23, 29, 0.85);
+}
+
+/* One narrow ledger page in the middle of the screen. */
+.login{
   width:100%;
-  margin-top:4px;
+  max-width:400px;
+  margin:40px auto;
+  box-shadow:0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 .login button:disabled{
@@ -346,9 +368,10 @@ footer li button:hover{
 section {
   background-color: var(--paper);
   border-left: 6px double var(--red);
+  border-radius:10px;
   padding: 16px 24px 24px 24px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow:0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
 h2 {
@@ -438,7 +461,7 @@ button {
   background-color: white;
   color: var(--red);
   border: 1px solid var(--red);
-  border-radius: 3px;
+  border-radius:6px;
   padding: 8px 14px;
   font: inherit;
   cursor: pointer;
@@ -448,13 +471,16 @@ button:hover {
   background-color: var(--pale-red);
 }
 
+/* The main button of a form: red to orange. */
 .primary {
-  background-color: var(--red);
+  background-image:linear-gradient(135deg, var(--red), var(--orange));
+  background-origin:border-box; /* the gradient also fills under the (transparent) border */
+  border-color:transparent;
   color: white;
 }
 
 .primary:hover {
-  background-color: var(--dark-red);
+    filter:brightness(1.1);
 }
 
 button.small {

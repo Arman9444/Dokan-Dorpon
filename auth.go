@@ -185,7 +185,10 @@ func logout(w http.ResponseWriter,r *http.Request){
 
 func checkLogin(w http.ResponseWriter,r *http.Request){
 	path:=r.URL.Path
-	open:=path=="/login.html" || path=="/style.css" || path=="/api/login" || path=="/api/logout"
+	// The pictures in img/ are open too: the login page shows the shop photo.
+	// An img/ path may not contain "..": "/img/%2e%2e/app.js" would otherwise climb out of img/.
+	picture:=strings.HasPrefix(path,"/img/") && !strings.Contains(path,"..")
+	open:=path=="/login.html" || path=="/style.css" || picture || path=="/api/login" || path=="/api/logout"
 	if(open || isLoggedIn(r)){
 		http.DefaultServeMux.ServeHTTP(w,r)
 		return
