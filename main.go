@@ -60,7 +60,13 @@ func main() {
 	// http.FileServer returns a handler that reads files from the given directory.
 	// A request for "/" automatically maps to "static/index.html".
 	fs := http.FileServer(http.Dir("static"))
-	http.Handle("GET /", fs)
+	http.HandleFunc("GET /",func(w http.ResponseWriter,r *http.Request){
+	// "no-cache": the browser must ask us before it uses a copy of a file it saved earlier.
+	// An unchanged file only costs a short "304 Not Modified" answer. Without it the browser may
+	// keep an old index.html and app.js for hours after a change, next to a new style.css.
+	w.Header().Set("Cache-Control","no-cache")
+	fs.ServeHTTP(w,r)
+	})
 
 	fmt.Println("Server running at http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080",http.HandlerFunc(checkLogin)))

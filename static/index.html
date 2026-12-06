@@ -27,16 +27,22 @@
       </div>
       <div>
         <h1>Dokan Dorpon <span class="bangla" lang="bn">দোকান দর্পণ</span></h1>
-        <p>
-          Today: <b id="today">-</b>
-          <span class="divider">|</span> Festival / season now: <b id="occasions">-</b>
-          <span class="divider">|</span> Coming in 60 days: <b id="upcoming">-</b>
-        </p>
       </div>
 
       <button class="logout" onclick="logout()">Log out</button>
     </div>
   </header>
+    <!-- The photo banner. showTab() in app.js shows it only on the Dashboard. -->
+  <div id="hero" class="hero">
+    <h2>Welcome to Dokan Dorpon</h2>
+    <p>The mirror of your shop: stock, sales, profit and festival demand in one place.</p>
+    <div class="chips">
+      <div class="chip">Today <b id="today">-</b></div>
+      <div class="chip">Festival / season now <b id="occasions">-</b></div>
+      <div class="chip">Coming in 60 days <b id="upcoming">-</b></div>
+    </div>
+  </div>
+
 
   <main>
     <div id="message" class="message hidden"></div>
@@ -334,6 +340,48 @@
       </div>
     </section>
   </main>
+
+    <footer>
+    <div class="footer-columns">
+      <div>
+        <div class="brand">
+          <span class="badge">DD</span>
+          <div>
+            <p class="brand-name">Dokan Dorpon</p>
+            <p class="brand-sub"><span lang="bn">দোকান দর্পণ</span> · Grocery shop manager</p>
+          </div>
+        </div>
+        <p>
+          Stock, sales, expiry and festival demand for a small grocery shop in Bangladesh,
+          in one simple page.
+        </p>
+      </div>
+
+      <!-- Not inside <nav>, so showTab() does not mark these as the active tab. -->
+      <div>
+        <h3>Quick links</h3>
+        <ul class="links">
+          <li><button onclick="showTab('dashboard')">Dashboard</button></li>
+          <li><button onclick="showTab('products')">Products</button></li>
+          <li><button onclick="showTab('sell')">Sell</button></li>
+          <li><button onclick="showTab('stock-in')">Stock in</button></li>
+          <li><button onclick="showTab('reports')">Reports</button></li>
+          <li><button onclick="showTab('suggestions')">Suggestions</button></li>
+          <li><button onclick="showTab('festivals')">Festivals</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Made by</h3>
+        <ul>
+          <li>Arman Nesar Samy</li>
+          <li>Depto Kundu</li>
+        </ul>
+      </div>
+    </div>
+    <p class="copyright">© 2026 Dokan Dorpon <span class="divider">|</span> by Arman Nesar Samy &amp; Depto Kundu</p>
+  </footer>
+
 
   <script src="app.js"></script>
 </body>

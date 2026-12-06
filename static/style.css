@@ -2,19 +2,29 @@
   --red: #b3261e;
   --dark-red: #7f1a14;
   --pale-red: #fbe9e7;
+  --orange:#e8590c;       /* the other end of the red-orange gradient */
+  --light-orange:#ff8a3d; /* the open tab and the headings on the dark bar and footer */
   --paper: #fbf5e6;
   --dark-paper: #efe4c6;
   --ink: #1f3f8f;
   --line: #c7d3ea;
   --green: #2e7d32;
+  --bar:#17171d;          /* the dark top bar and footer */
+  --bar-text:#d6d6de;     /* light gray text on the dark bar */
+  --page-width:1200px;    /* the top bar, the tabs, the pages and the footer line up on this width */
 }
 
 * {
   box-sizing: border-box;
 }
+/* A column: header, banner, main, footer. main grows, so the footer stays at the bottom
+ of the screen even when a tab is short. */
 
 body {
   margin: 0;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
   font-family: system-ui, "Segoe UI", sans-serif;
   font-size: 15px;
   color: #333;
@@ -23,12 +33,14 @@ body {
 
 .wrap,
 main {
-  max-width: 1100px;
+  max-width:var(--page-width);
   margin: 0 auto;
   padding: 0 16px;
 }
 
 main {
+  width:100%;
+  flex:1;
   padding-top: 20px;
   padding-bottom: 20px;
 }
@@ -54,15 +66,6 @@ header .bangla {
   opacity: 0.85;
 }
 
-header p {
-  margin: 6px 0 0 0;
-  font-size: 14px;
-}
-
-header b {
-  color: #ffe29a; /* gold, like the title printed on a khata cover */
-}
-
 .divider {
   margin: 0 6px;
   opacity: 0.5;
@@ -74,6 +77,51 @@ header b {
   align-items: flex-start;
   gap: 16px;
 }
+/* The brand: the "DD" badge, the name and a small line under it. In the top bar it is a link. */
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:inherit;
+  text-decoration:none;
+}
+
+/* A red-orange square with rounded corners, like an app icon. */
+.badge{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background-image:linear-gradient(135deg, var(--red), var(--orange));
+  color:white;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  box-shadow:0 4px 12px rgba(232, 89, 12, 0.35);
+}
+
+/* font-weight: in the footer the name is a <p>, which is not bold by itself like the <h1> in the top bar. */
+.brand-name{
+  margin:0;
+  font-size:26px;
+  font-weight:700;
+  line-height:1.1;
+  color:white;
+  letter-spacing:0.3px;
+  white-space:nowrap;
+}
+
+.brand-sub{
+  margin:3px 0 0 0;
+  font-size:13px;
+  line-height:1.3;
+  color:#9d9dab;
+  white-space:nowrap;
+}
+
 
 /* The menu list drops down from the button, so it is placed relative to this box. */
 .menu {
@@ -154,15 +202,162 @@ header b {
 .logout:hover{
   background-color:rgba(255, 255, 255, 0.15);
 }
+/* ---------- Photo banner (Dashboard only) ---------- */
+
+/* The shop photo with a dark layer on top, so the white text stays readable.
+   Photo: Zoshua Colah on Unsplash (free to use, see README). If the picture is missing,
+   the dark brown color is shown instead. */
+.hero{
+  padding:56px 16px 48px 16px;
+  text-align:center;
+  color:white;
+  background:linear-gradient(rgba(12, 12, 18, 0.62), rgba(12, 12, 18, 0.75)),
+    url("img/shop.jpg") center / cover, #2a1f18;
+}
+
+.hero h2{
+  margin:0 0 10px 0;
+  padding:0;
+  border:none;
+  color:white;
+  font-size:40px;
+  text-shadow:0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero p{
+  margin:0;
+  font-size:18px;
+  opacity:0.9;
+  text-shadow:0 1px 6px rgba(0, 0, 0, 0.8); /* readable over the jar labels */
+}
+
+/* Today, festival now and coming soon, as three see-through boxes over the photo. */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:14px;
+  margin-top:26px;
+}
+
+.chip{
+  min-width:200px;
+  max-width:360px;
+  padding:10px 18px;
+  font-size:13px;
+  color:rgba(255, 255, 255, 0.8);
+  background-color:rgba(255, 255, 255, 0.12);
+  border:1px solid rgba(255, 255, 255, 0.25);
+  border-radius:12px;
+  backdrop-filter:blur(6px); /* blurs the photo behind the box */
+}
+
+.chip b{
+  display:block;
+  margin-top:3px;
+  font-size:16px;
+  color:#ffd08a; /* gold, like the title printed on a khata cover */
+}
+
+/* ---------- Footer ---------- */
+
+footer{
+  background-color:var(--bar);
+  color:#a9a9b6;
+}
+
+.footer-columns{
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:32px;
+  max-width:var(--page-width);
+  margin:0 auto;
+  padding:40px 16px 24px 16px;
+}
+
+/* The same brand as in the top bar, a little smaller. */
+footer .brand-name{
+  font-size:22px;
+}
+
+footer h3{
+  margin:0 0 14px 0;
+  color:var(--light-orange);
+  font-size:18px;
+}
+
+footer p{
+  line-height:1.6;
+}
+
+footer ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+
+footer li{
+  margin-bottom:8px;
+  color:var(--bar-text);
+}
+
+/* Seven quick links in two short columns. */
+footer .links{
+  columns:2;
+}
+
+/* The quick links are buttons (they call showTab), but look like plain links. */
+footer li button{
+  background-color:transparent;
+  color:var(--bar-text);
+  border:none;
+  padding:0;
+}
+
+footer li button:hover{
+  background-color:transparent;
+  color:var(--light-orange);
+}
+
+.copyright{
+  margin:0;
+  padding:16px;
+  text-align:center;
+  font-size:14px;
+  border-top:1px solid rgba(255, 255, 255, 0.1);
+}
+
 
 .login{
   max-width:380px;
   margin:40px auto;
 }
 
-.login button{
+/* ---------- Login page ---------- */
+
+/* The shop photo fills the whole screen behind the login card and does not scroll. */
+.login-page{
+  background:linear-gradient(rgba(12, 12, 18, 0.6), rgba(12, 12, 18, 0.72)),
+    url("img/shop.jpg") center / cover fixed, #2a1f18;
+}
+
+/* The login card in the middle of the photo. */
+.login-page main{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.login-page footer{
+  background-color:rgba(23, 23, 29, 0.85);
+}
+
+/* One narrow ledger page in the middle of the screen. */
+.login{
   width:100%;
-  margin-top:4px;
+  max-width:400px;
+  margin:40px auto;
+  box-shadow:0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 .login button:disabled{
@@ -173,9 +368,10 @@ header b {
 section {
   background-color: var(--paper);
   border-left: 6px double var(--red);
+  border-radius:10px;
   padding: 16px 24px 24px 24px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow:0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
 h2 {
@@ -265,7 +461,7 @@ button {
   background-color: white;
   color: var(--red);
   border: 1px solid var(--red);
-  border-radius: 3px;
+  border-radius:6px;
   padding: 8px 14px;
   font: inherit;
   cursor: pointer;
@@ -275,13 +471,16 @@ button:hover {
   background-color: var(--pale-red);
 }
 
+/* The main button of a form: red to orange. */
 .primary {
-  background-color: var(--red);
+  background-image:linear-gradient(135deg, var(--red), var(--orange));
+  background-origin:border-box; /* the gradient also fills under the (transparent) border */
+  border-color:transparent;
   color: white;
 }
 
 .primary:hover {
-  background-color: var(--dark-red);
+    filter:brightness(1.1);
 }
 
 button.small {
@@ -472,11 +671,28 @@ tr.muted td {
   .two-columns {
     grid-template-columns: 1fr;
   }
+  .footer-columns{
+    grid-template-columns:1fr;
+    gap:8px;
+  }
 }
 
 @media (max-width: 700px) {
   header h1 {
     font-size: 22px;
+  }
+    .hero{
+    padding:36px 14px 32px 14px;
+  }
+  .hero h2{
+    font-size:28px;
+  }
+  .hero p{
+    font-size:15px;
+  }
+  .chip{
+    width:100%;
+    max-width:none;
   }
   section {
     padding: 12px 14px 18px 14px;

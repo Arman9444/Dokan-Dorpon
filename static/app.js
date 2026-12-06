@@ -76,7 +76,11 @@ function showTab(name) {
   document.querySelectorAll("nav button").forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === name);
   });
+  // The photo banner is only shown on the Dashboard.
+  document.getElementById("hero").classList.toggle("hidden",name!=="dashboard");
     setMenuOpen(false);
+  // Back to the top, because the footer links are at the bottom of the page.
+  window.scrollTo(0,0);
   if(name==="dashboard"){
     loadDashboard();
     loadChart();

@@ -57,7 +57,9 @@ dokan-dorpon/
 │   ├── index.html
 │   ├── login.html    login page (has its own small script)
 │   ├── style.css
-│   └── app.js
+│   ├── app.js
+│   └── img/
+│       └── shop.jpg  photo for the Dashboard banner and the login page
 ├── README.md
 └── VIVA_GUIDE.md
 ```
@@ -254,7 +256,7 @@ We are building the project step by step. `go build` must pass after every step.
 - [x] `demand.go` (festivals, seasons, occasions, buy suggestions) + sample data in `database.go`
 - [x] `suggestions.go` (alerts, discount suggestions)
 - [x] `reports.go` (report, chart)
-- [x] `static/index.html` + `static/style.css` (khata ledger design)
+- [x] `static/index.html` + `static/style.css` (khata ledger pages, photo banner, footer)
 - [x] `static/app.js` (all tabs)
 - [x] Full test: every API with curl + every tab in the browser
 
@@ -266,6 +268,7 @@ We are building the project step by step. `go build` must pass after every step.
 |---|---|
 | `go is not recognized` | Close and reopen the terminal / VS Code after installing Go |
 | `address already in use` (port 8080) | Another server is still running; stop it with Ctrl + C |
+| Page looks half old and half new after a change | The browser still has old copies from before the server sent `Cache-Control: no-cache`. Press **Ctrl + Shift + R** once (**Cmd + Shift + R** on a Mac) |
 | Windows Firewall popup | Click "Allow". Even if you cancel, `localhost` still works |
 | `database is locked` | If the folder is inside OneDrive, OneDrive may lock `grocery.db` while syncing. Move the project out of OneDrive (e.g. `C:\projects\dokan-dorpon`) |
 | Page not found / 404 | Run `go run .` from the project folder, because the server looks for `static/` there |
@@ -281,3 +284,11 @@ We are building the project step by step. `go build` must pass after every step.
 | **Member 2** | Sell, Stock in, Expiry, Festival demand, Suggestions |
 
 File-by-file split: [VIVA_GUIDE.md](VIVA_GUIDE.md#16-who-does-what).
+
+---
+
+## Credits
+
+Banner photo (`static/img/shop.jpg`): spice jars on a shop shelf by
+[Zoshua Colah on Unsplash](https://unsplash.com/photos/PDBnKupmi7E), free to use under the
+[Unsplash License](https://unsplash.com/license). It is saved in the project, so the page still works offline.
