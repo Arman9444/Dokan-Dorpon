@@ -4,34 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dokan Dorpon</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📒</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x2='1' y2='1'><stop offset='0' stop-color='%23b3261e'/><stop offset='1' stop-color='%23e8590c'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)'/><text x='32' y='43' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='white'>DD</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <div class="wrap header-row">
-      <div class="menu">
-        <button id="menu-button" class="menu-button" aria-label="Menu" aria-expanded="false"
-                aria-controls="menu" onclick="toggleMenu()">
-          <span></span><span></span><span></span>
-        </button>
-        <nav id="menu">
-          <button data-tab="dashboard" class="active" onclick="showTab('dashboard')">Dashboard</button>
-          <button data-tab="products" onclick="showTab('products')">Products</button>
-          <button data-tab="sell" onclick="showTab('sell')">Sell</button>
-          <button data-tab="stock-in" onclick="showTab('stock-in')">Stock in</button>
-          <button data-tab="reports" onclick="showTab('reports')">Reports</button>
-          <button data-tab="suggestions" onclick="showTab('suggestions')">Suggestions</button>
-          <button data-tab="festivals" onclick="showTab('festivals')">Festivals</button>
-        </nav>
-      </div>
-      <div>
-        <h1>Dokan Dorpon <span class="bangla" lang="bn">দোকান দর্পণ</span></h1>
+    <div class="top-row">
+      <a class="brand" href="/" onclick="showTab('dashboard'); return false;">
+        <span class="badge">DD</span>
+        <div>
+          <h1 class="brand-name">Dokan Dorpon</h1>
+          <p class="brand-sub"><span lang="bn">দোকান দর্পণ</span> · Grocery shop manager</p>
+        </div>
+      </a>
+
+      <div class="owner">
+        <span id="owner-initial" class="avatar"></span>
+        <div class="owner-text">
+          <b id="owner-name"></b>
+          <small>Owner</small>
+        </div>
       </div>
 
       <button class="logout" onclick="logout()">Log out</button>
+
+      <button id="menu-button" class="menu-button" aria-label="Menu" aria-expanded="false"
+              aria-controls="menu" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </header>
+
+  <div class="menu">
+    <nav id="menu">
+      <button data-tab="dashboard" class="active" onclick="showTab('dashboard')">Dashboard</button>
+      <button data-tab="products" onclick="showTab('products')">Products</button>
+      <button data-tab="sell" onclick="showTab('sell')">Sell</button>
+      <button data-tab="stock-in" onclick="showTab('stock-in')">Stock in</button>
+      <button data-tab="reports" onclick="showTab('reports')">Reports</button>
+      <button data-tab="suggestions" onclick="showTab('suggestions')">Suggestions</button>
+      <button data-tab="festivals" onclick="showTab('festivals')">Festivals</button>
+    </nav>
+  </div>
+
     <!-- The photo banner. showTab() in app.js shows it only on the Dashboard. -->
   <div id="hero" class="hero">
     <h2>Welcome to Dokan Dorpon</h2>

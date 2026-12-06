@@ -10,8 +10,11 @@
   --line: #c7d3ea;
   --green: #2e7d32;
   --bar:#17171d;          /* the dark top bar and footer */
+  --strip:#202029;
   --bar-text:#d6d6de;     /* light gray text on the dark bar */
   --page-width:1200px;    /* the top bar, the tabs, the pages and the footer line up on this width */
+  --strip-height:48px;
+  --sticky-top:48px;
 }
 
 * {
@@ -31,39 +34,12 @@ body {
   background-color: var(--dark-paper);
 }
 
-.wrap,
-main {
-  max-width:var(--page-width);
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-main {
+main{
   width:100%;
+  max-width:var(--page-width);
   flex:1;
-  padding-top: 20px;
-  padding-bottom: 20px;
-}
-
-/* ---------- Header and tabs ---------- */
-
-header {
-  background-color: var(--red);
-  color: white;
-  padding: 14px 0 12px 0;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 26px;
-  letter-spacing: 0.5px;
-}
-
-header .bangla {
-  margin-left: 8px;
-  font-size: 18px;
-  font-weight: normal;
-  opacity: 0.85;
+  margin:0 auto;
+  padding:24px 16px;
 }
 
 .divider {
@@ -71,11 +47,18 @@ header .bangla {
   opacity: 0.5;
 }
 
-/* The menu button on the left, the title next to it. */
-.header-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
+header{
+  background-color:var(--bar);
+}
+
+.top-row{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  max-width:var(--page-width);
+  height:76px;
+  margin:0 auto;
+  padding:0 16px;
 }
 /* The brand: the "DD" badge, the name and a small line under it. In the top bar it is a link. */
 .brand{
@@ -123,84 +106,98 @@ header .bangla {
 }
 
 
-/* The menu list drops down from the button, so it is placed relative to this box. */
-.menu {
-  position: relative;
-  flex-shrink: 0;
+.owner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-left:auto;
 }
 
-/* Three white bars on the red cover. */
-.menu-button {
-  background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  padding: 7px 9px;
+.avatar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background-color:rgba(255, 255, 255, 0.1);
+  border:1px solid rgba(255, 255, 255, 0.25);
+  color:var(--light-orange);
+  font-weight:700;
 }
 
-.menu-button:hover,
-.menu.open .menu-button {
-  background-color: rgba(255, 255, 255, 0.15);
+.owner-text{
+  line-height:1.25;
 }
 
-.menu-button span {
-  display: block;
-  width: 22px;
-  height: 2px;
-  margin: 4px 0;
-  background-color: white;
+.owner-text b{
+  display:block;
+  color:white;
+  font-size:14px;
 }
 
-/* Hidden until the button adds "open" to .menu. It floats over the page below. */
-.menu nav {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 20; /* above the sticky message box */
-  min-width: 180px;
-  flex-direction: column;
-  background-color: var(--paper);
-  border-left: 6px double var(--red);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.menu.open nav {
-  display: flex;
-}
-
-/* One row per tab, ruled like a ledger line. */
-.menu nav button {
-  background-color: transparent;
-  color: #333;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  padding: 10px 16px;
-  text-align: left;
-}
-
-.menu nav button:last-child {
-  border-bottom: none;
-}
-
-.menu nav button:hover {
-  background-color: #f6eed8;
-}
-
-.menu nav button.active {
-  color: var(--red);
-  font-weight: bold;
+.owner-text small{
+  color:#9d9dab;
+  font-size:12px;
 }
 
 .logout{
-  margin-left:auto;
   flex-shrink:0;
-  background-color:transparent;
+  background-image:linear-gradient(135deg, var(--red), var(--orange));
+  background-origin:border-box;
   color:white;
-  border-color:rgba(255, 255, 255, 0.6);
+  border-color:transparent;
+  border-radius:6px;
+  padding:8px 16px;
+  font-weight:600;
 }
 
 .logout:hover{
-  background-color:rgba(255, 255, 255, 0.15);
+  filter:brightness(1.1);
+}
+
+.menu-button{
+  display:none;
+}
+
+.menu{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background-color:var(--strip);
+  border-top:1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.menu nav{
+  display:flex;
+  max-width:var(--page-width);
+  height:var(--strip-height);
+  margin:0 auto;
+  padding:0 2px;
+  overflow-x:auto;
+}
+
+.menu nav button{
+  background-color:transparent;
+  color:var(--bar-text);
+  border:none;
+  border-bottom:3px solid transparent;
+  border-radius:0;
+  padding:0 14px;
+  white-space:nowrap;
+}
+
+.menu nav button:hover{
+  background-color:rgba(255, 255, 255, 0.05);
+  color:white;
+}
+
+.menu nav button.active{
+  color:var(--light-orange);
+  border-bottom-color:var(--light-orange);
+  font-weight:600;
 }
 /* ---------- Photo banner (Dashboard only) ---------- */
 
@@ -647,7 +644,7 @@ tr.muted td {
 /* sticky: it stays at the top of the screen while the page scrolls. */
 .message {
   position: sticky;
-  top: 8px;
+  top:calc(var(--sticky-top) + 8px);
   z-index: 10;
   background-color: #e6f4e7;
   color: var(--green);
@@ -677,9 +674,6 @@ tr.muted td {
 }
 
 @media (max-width: 700px) {
-  header h1 {
-    font-size: 22px;
-  }
     .hero{
     padding:36px 14px 32px 14px;
   }
