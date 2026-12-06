@@ -54,15 +54,6 @@ header .bangla {
   opacity: 0.85;
 }
 
-header p {
-  margin: 6px 0 0 0;
-  font-size: 14px;
-}
-
-header b {
-  color: #ffe29a; /* gold, like the title printed on a khata cover */
-}
-
 .divider {
   margin: 0 6px;
   opacity: 0.5;
@@ -154,6 +145,63 @@ header b {
 .logout:hover{
   background-color:rgba(255, 255, 255, 0.15);
 }
+/* ---------- Photo banner (Dashboard only) ---------- */
+
+/* The shop photo with a dark layer on top, so the white text stays readable.
+   Photo: Zoshua Colah on Unsplash (free to use, see README). If the picture is missing,
+   the dark brown color is shown instead. */
+.hero{
+  padding:56px 16px 48px 16px;
+  text-align:center;
+  color:white;
+  background:linear-gradient(rgba(12, 12, 18, 0.62), rgba(12, 12, 18, 0.75)),
+    url("img/shop.jpg") center / cover, #2a1f18;
+}
+
+.hero h2{
+  margin:0 0 10px 0;
+  padding:0;
+  border:none;
+  color:white;
+  font-size:40px;
+  text-shadow:0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero p{
+  margin:0;
+  font-size:18px;
+  opacity:0.9;
+  text-shadow:0 1px 6px rgba(0, 0, 0, 0.8); /* readable over the jar labels */
+}
+
+/* Today, festival now and coming soon, as three see-through boxes over the photo. */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:14px;
+  margin-top:26px;
+}
+
+.chip{
+  min-width:200px;
+  max-width:360px;
+  padding:10px 18px;
+  font-size:13px;
+  color:rgba(255, 255, 255, 0.8);
+  background-color:rgba(255, 255, 255, 0.12);
+  border:1px solid rgba(255, 255, 255, 0.25);
+  border-radius:12px;
+  backdrop-filter:blur(6px); /* blurs the photo behind the box */
+}
+
+.chip b{
+  display:block;
+  margin-top:3px;
+  font-size:16px;
+  color:#ffd08a; /* gold, like the title printed on a khata cover */
+}
+
 
 .login{
   max-width:380px;
@@ -477,6 +525,19 @@ tr.muted td {
 @media (max-width: 700px) {
   header h1 {
     font-size: 22px;
+  }
+    .hero{
+    padding:36px 14px 32px 14px;
+  }
+  .hero h2{
+    font-size:28px;
+  }
+  .hero p{
+    font-size:15px;
+  }
+  .chip{
+    width:100%;
+    max-width:none;
   }
   section {
     padding: 12px 14px 18px 14px;

@@ -27,16 +27,22 @@
       </div>
       <div>
         <h1>Dokan Dorpon <span class="bangla" lang="bn">দোকান দর্পণ</span></h1>
-        <p>
-          Today: <b id="today">-</b>
-          <span class="divider">|</span> Festival / season now: <b id="occasions">-</b>
-          <span class="divider">|</span> Coming in 60 days: <b id="upcoming">-</b>
-        </p>
       </div>
 
       <button class="logout" onclick="logout()">Log out</button>
     </div>
   </header>
+    <!-- The photo banner. showTab() in app.js shows it only on the Dashboard. -->
+  <div id="hero" class="hero">
+    <h2>Welcome to Dokan Dorpon</h2>
+    <p>The mirror of your shop: stock, sales, profit and festival demand in one place.</p>
+    <div class="chips">
+      <div class="chip">Today <b id="today">-</b></div>
+      <div class="chip">Festival / season now <b id="occasions">-</b></div>
+      <div class="chip">Coming in 60 days <b id="upcoming">-</b></div>
+    </div>
+  </div>
+
 
   <main>
     <div id="message" class="message hidden"></div>
