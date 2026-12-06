@@ -98,6 +98,16 @@ function showTab(name) {
 }
 
 // ---------- Header ----------
+async function loadOwner(){
+  try{
+    const data=await api("/api/login");
+    document.getElementById("owner-name").textContent=data.username;
+    document.getElementById("owner-initial").textContent=data.username.charAt(0).toUpperCase();
+  }catch(err){
+    showMessage(err.message,true);
+  }
+}
+
 async function loadOccasions() {
   try {
     const data = await api("/api/occasions");
@@ -729,27 +739,7 @@ document.getElementById("report-kind").addEventListener("change", ()=>{
 
 // A click outside the menu, or the Escape key, closes it.
 document.addEventListener("click", (event) => {
-  if (!event.target.closest(".menu")) {
-    setMenuOpen(false);
-  }
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    setMenuOpen(false);
-  }
-});
-function loadStockInProducts() {
-  const sel = document.getElementById("si-product");
-  sel.innerHTML = products.map(p =>
-    `<option value="${p.id}">${safe(p.name)}</option>`
-  ).join("");
-  loadReport();
-}
-
-
-// A click outside the menu, or the Escape key, closes it.
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".menu")) {
+  if(!event.target.closest(".menu, #menu-button")){
     setMenuOpen(false);
   }
 });
@@ -760,6 +750,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 async function start() {
+  loadOwner();
   await loadOccasions(); // first, because everything below needs serverToday
   document.getElementById("chart-year").value=serverToday.slice(0,4);
   document.getElementById("stock-expiry").min = serverToday; // the date picker can not pick a past day

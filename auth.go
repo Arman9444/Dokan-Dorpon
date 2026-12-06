@@ -124,7 +124,15 @@ func loginStatus(w http.ResponseWriter,r *http.Request){
 		http.Error(w,err.Error(),http.StatusInternalServerError)
 		return
 	}
-	writeJSON(w,map[string]bool{"has_owner": exists})
+	username:=""
+	if(isLoggedIn(r)){
+		err=db.QueryRow("SELECT username FROM owner WHERE id = 1").Scan(&username)
+		if(err!=nil){
+			http.Error(w,err.Error(),http.StatusInternalServerError)
+			return
+		}
+	}
+	writeJSON(w,map[string]any{"has_owner": exists,"username": username})
 }
 
 func login(w http.ResponseWriter,r *http.Request){
