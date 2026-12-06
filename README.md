@@ -47,10 +47,12 @@ dokan-dorpon/
 ├── products.go       list / add / edit products, set discount
 ├── sales.go          sell, recent sales, stock in, remove expired batch
 ├── demand.go         festivals + seasons, multiplier, buy suggestions, occasions
+├── auth.go           owner login: password hash, session cookie, checkLogin before every request
 ├── suggestions.go    alerts (low stock, expiry) + discount suggestions
 ├── reports.go        daily / monthly / yearly report, chart data
 ├── static/
 │   ├── index.html
+│   ├── login.html    login page (has its own small script)
 │   ├── style.css
 │   └── app.js
 ├── README.md
@@ -114,6 +116,19 @@ http://localhost:8080
 
 Stop the server with **Ctrl + C** in the terminal.
 
+### 6. Log in
+
+The shop has **one owner account**. On the first run there is none yet, so the page says
+**"Create the owner account"**: the username and password you type (at least 6 characters) become the owner's.
+After that only they work. A login lasts 7 days, or until **Log out** (top right).
+
+- The password is never saved, only a salted PBKDF2-SHA256 hash (600000 rounds) in the `owner` table.
+- Every request goes through `checkLogin` in `auth.go`. Without a login, `/api/...` answers `401 Please log in first`
+  and every page sends the browser to `login.html`.
+- **Forgot the password?** Stop the server and run `go run . -reset-login`. Only the login is deleted, the shop data
+  stays, and the page asks for a new owner account.
+- Demo mode starts with a fresh database every time, so it asks for a new owner account every time too.
+
 ---
 
 ## Sample data
@@ -129,7 +144,8 @@ summer, dates during Ramadan). Some items are set up on purpose for the demo:
 
 ### Reset the sample data
 
-Stop the server (Ctrl + C), delete `grocery.db`, then run `go run .` again.
+Stop the server (Ctrl + C), delete `grocery.db`, then run `go run .` again. This also brings back the default
+festivals and removes the ones you added. The owner login is deleted too, so the page asks for a new one.
 
 ```
 # PowerShell
@@ -159,6 +175,13 @@ rm grocery.db
 | GET | `/api/suggestions/buy` | How much to buy |
 | GET | `/api/suggestions/discount` | Discount suggestions |
 | GET | `/api/alerts` | Low stock + expiry alerts |
+| GET | `/api/login` | `{"has_owner":true}`, or `false` on the first run (open without login) |
+| POST | `/api/login` | Log in, or create the owner on the first run: `{"username","password"}` (open without login) |
+| POST | `/api/logout` | Log out: deletes the session (open without login) |
+
+Every other URL needs a login. With curl, log in once and keep the cookie in a file:
+`curl -c cookie.txt -X POST -d '{"username":"rahim","password":"secret123"}' localhost:8080/api/login`,
+then add `-b cookie.txt` to every other curl command.
 
 On an error the server sends a plain text message (for example `Not enough stock. Only 5 left`) and the page
 shows it. Request/response examples and curl tests are in
