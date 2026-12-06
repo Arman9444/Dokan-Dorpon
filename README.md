@@ -247,15 +247,15 @@ We follow these rules to keep the code simple and easy to explain:
 We are building the project step by step. `go build` must pass after every step.
 
 - [x] Docs: `README.md`, `VIVA_GUIDE.md`
-- [ ] Setup: `go.mod`, `main.go` (static file server only), `helpers.go`, `.gitignore` (`grocery.db`, `*.exe`)
-- [ ] `database.go`: tables + foreign keys
-- [ ] `products.go` + routes
-- [ ] `sales.go` (sell, recent sales, stock in, remove expired) + routes
-- [ ] `demand.go` (festivals, seasons, occasions, buy suggestions) + sample data in `database.go`
-- [ ] `suggestions.go` (alerts, discount suggestions)
-- [ ] `reports.go` (report, chart)
-- [ ] `static/index.html` + `static/style.css` (khata ledger design)
-- [ ] `static/app.js` (all tabs)
+- [x] Setup: `go.mod`, `main.go` (static file server only), `helpers.go`, `.gitignore` (`grocery.db`, `*.exe`)
+- [x] `database.go`: tables + foreign keys
+- [x] `products.go` + routes
+- [x] `sales.go` (sell, recent sales, stock in, remove expired) + routes
+- [x] `demand.go` (festivals, seasons, occasions, buy suggestions) + sample data in `database.go`
+- [x] `suggestions.go` (alerts, discount suggestions)
+- [x] `reports.go` (report, chart)
+- [x] `static/index.html` + `static/style.css` (khata ledger design)
+- [x] `static/app.js` (all tabs)
 - [x] Full test: every API with curl + every tab in the browser
 
 ---
