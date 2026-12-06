@@ -327,12 +327,6 @@ footer li button:hover{
   border-top:1px solid rgba(255, 255, 255, 0.1);
 }
 
-
-.login{
-  max-width:380px;
-  margin:40px auto;
-}
-
 /* ---------- Login page ---------- */
 
 /* The shop photo fills the whole screen behind the login card and does not scroll. */
@@ -358,6 +352,11 @@ footer li button:hover{
   max-width:400px;
   margin:40px auto;
   box-shadow:0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.login button{
+  width:100%;
+  margin-top:4px;
 }
 
 .login button:disabled{
