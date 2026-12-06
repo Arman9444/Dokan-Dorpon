@@ -212,7 +212,7 @@ In demo mode the festival goes into the temporary demo database, so it is gone o
 | POST | `/api/festivals` | Add a festival: `{"name","start","end","effects":{"Rice":3}}` |
 | POST | `/api/festivals/update` | Edit a festival (same body + `id`) |
 | POST | `/api/festivals/delete` | Delete a festival: `{"id":10}` |
-| GET | `/api/login` | `{"has_owner":true}`, or `false` on the first run (open without login) |
+| GET | `/api/login` | `{"has_owner":true,"username":"rahim"}`: `has_owner` is `false` on the first run; `username` is only filled in when logged in, else `""` (open without login) |
 | POST | `/api/login` | Log in, or create the owner on the first run: `{"username","password"}` (open without login) |
 | POST | `/api/logout` | Log out: deletes the session (open without login) |
 
@@ -256,7 +256,7 @@ We are building the project step by step. `go build` must pass after every step.
 - [x] `demand.go` (festivals, seasons, occasions, buy suggestions) + sample data in `database.go`
 - [x] `suggestions.go` (alerts, discount suggestions)
 - [x] `reports.go` (report, chart)
-- [x] `static/index.html` + `static/style.css` (khata ledger pages, photo banner, footer)
+- [x] `static/index.html` + `static/style.css` (khata ledger pages, dark brand bar + sticky tab strip, photo banner, footer)
 - [x] `static/app.js` (all tabs)
 - [x] Full test: every API with curl + every tab in the browser
 
