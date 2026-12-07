@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"flag" //giving extra option to terminal (like go run . -today=2026-05-14)
 	
 
@@ -15,7 +16,10 @@ func main() {
 	demoDate:=flag.String("today","","demo mode: pretent today is this date, like 2026-05-14")
 	reset:=flag.Bool("reset-login",false,"delete the owner account; the next login creates a new one")
 	flag.Parse()//reading flag from terminal
-	fileName:="grocery.db"
+	fileName:=os.Getenv("DB_FILE")
+	if(fileName==""){
+		fileName="grocery.db"
+	}
 	if(*demoDate!=""){
 		fileName=startDemo(*demoDate)
 	}
@@ -24,6 +28,7 @@ func main() {
 	if(*reset){
 		resetLogin()
 	}
+	ownerFromEnv()
 	insertDefaultFestivals()
 	insertSampleData()
 
@@ -68,6 +73,10 @@ func main() {
 	fs.ServeHTTP(w,r)
 	})
 
-	fmt.Println("Server running at http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080",http.HandlerFunc(checkLogin)))
+	port:=os.Getenv("PORT")
+	if(port==""){
+		port="8080"
+	}
+	fmt.Println("Server running at http://localhost:"+port)
+	log.Fatal(http.ListenAndServe(":"+port,http.HandlerFunc(checkLogin)))
 }

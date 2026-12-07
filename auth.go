@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 )
 
@@ -64,6 +65,27 @@ func createOwner(username,password string) error{
 	_,err=db.Exec("INSERT INTO owner (id, username, salt, password_hash) VALUES (1, ?, ?, ?)",
 		username,salt,hashPassword(password,salt))
 	return err
+}
+
+func ownerFromEnv(){
+	username:=strings.TrimSpace(os.Getenv("OWNER_USERNAME"))
+	password:=os.Getenv("OWNER_PASSWORD")
+	if(username=="" || password==""){
+		return
+	}
+	if(len(password)<6){
+		log.Fatal("OWNER_PASSWORD needs at least 6 characters")
+	}
+	exists,err:=ownerExists()
+	if(err!=nil){
+		log.Fatal(err)
+	}
+	if(!exists){
+		err=createOwner(username,password)
+		if(err!=nil){
+			log.Fatal(err)
+		}
+	}
 }
 
 func passwordMatches(username,password string) (bool,error){
